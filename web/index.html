@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能SQL生成器</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🤖 智能SQL生成器</h1>
+            <p class="subtitle">使用AI生成SQL查询语句</p>
+        </header>
+
+        <div class="main-content">
+            <!-- 表结构导入区域 -->
+            <section class="card schema-section">
+                <h2>📋 表结构管理</h2>
+                <div class="schema-controls">
+                    <div class="button-group">
+                        <button id="uploadBtn" class="btn btn-primary">导入表结构</button>
+                        <button id="viewSchemaBtn" class="btn btn-secondary">查看当前结构</button>
+                    </div>
+                    <div id="schemaStatus" class="status-message"></div>
+                </div>
+                <textarea 
+                    id="schemaInput" 
+                    class="schema-input hidden" 
+                    placeholder="请输入表结构，例如：
+
+CREATE TABLE users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL,
+    email VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE orders (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    user_id INT,
+    total_amount DECIMAL(10,2),
+    status VARCHAR(20),
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);"></textarea>
+                <div class="button-group hidden" id="schemaActions">
+                    <button id="saveSchemaBtn" class="btn btn-success">保存结构</button>
+                    <button id="cancelSchemaBtn" class="btn btn-cancel">取消</button>
+                </div>
+            </section>
+
+            <!-- SQL生成区域 -->
+            <section class="card query-section">
+                <h2>💬 SQL生成</h2>
+                <div class="query-input-wrapper">
+                    <textarea 
+                        id="queryInput" 
+                        class="query-input" 
+                        placeholder="描述你想要的查询功能，例如：
+
+- 查询所有用户的邮箱
+- 统计每个用户的订单数量
+- 查找总金额超过1000的订单
+- 获取最近7天注册的用户"></textarea>
+                    <button id="generateBtn" class="btn btn-generate">
+                        <span id="generateBtnText">生成SQL</span>
+                        <div id="generateLoader" class="loader hidden"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- SQL结果区域 -->
+            <section class="card result-section">
+                <h2>✨ 生成结果</h2>
+                <div id="resultArea" class="result-area">
+                    <div class="placeholder">
+                        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <p>在上方输入需求，点击"生成SQL"按钮</p>
+                    </div>
+                </div>
+                <div id="resultActions" class="result-actions hidden">
+                    <button id="copyBtn" class="btn btn-secondary">📋 复制SQL</button>
+                    <button id="clearBtn" class="btn btn-cancel">🗑️ 清空</button>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Powered by 千问AI • 2025</p>
+        </footer>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">当前表结构</h3>
+                <button id="closeModal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre id="modalContent"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
+
