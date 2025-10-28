@@ -13,6 +13,7 @@ import (
 type Handler struct {
 	qwenClient *qwen.Client
 	schema     string
+	dbType     string // 数据库类型：mysql, postgresql, clickhouse等
 	schemaMu   sync.RWMutex
 }
 
@@ -36,6 +37,7 @@ type GenerateSQLResponse struct {
 // UploadSchemaRequest 上传表结构请求
 type UploadSchemaRequest struct {
 	Schema string `json:"schema" binding:"required"`
+	DBType string `json:"db_type"` // 数据库类型：mysql, postgresql, clickhouse
 }
 
 // GenerateSQL 生成SQL接口
@@ -46,9 +48,10 @@ func (h *Handler) GenerateSQL(c *gin.Context) {
 		return
 	}
 
-	// 获取当前表结构
+	// 获取当前表结构和数据库类型
 	h.schemaMu.RLock()
 	schema := h.schema
+	dbType := h.dbType
 	h.schemaMu.RUnlock()
 
 	if schema == "" {
@@ -57,7 +60,7 @@ func (h *Handler) GenerateSQL(c *gin.Context) {
 	}
 
 	// 调用千问API生成SQL
-	sql, err := h.qwenClient.GenerateSQL(req.Query, schema)
+	sql, err := h.qwenClient.GenerateSQL(req.Query, schema, dbType)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "生成SQL失败: " + err.Error()})
 		return
@@ -76,19 +79,31 @@ func (h *Handler) UploadSchema(c *gin.Context) {
 		return
 	}
 
-	// 保存表结构
+	// 默认数据库类型为mysql
+	dbType := req.DBType
+	if dbType == "" {
+		dbType = "mysql"
+	}
+
+	// 保存表结构和数据库类型
 	h.schemaMu.Lock()
 	h.schema = req.Schema
+	h.dbType = dbType
 	h.schemaMu.Unlock()
 
-	c.JSON(http.StatusOK, gin.H{"message": "表结构上传成功"})
+	c.JSON(http.StatusOK, gin.H{"message": "表结构上传成功", "db_type": dbType})
 }
 
 // GetSchema 获取当前表结构
 func (h *Handler) GetSchema(c *gin.Context) {
 	h.schemaMu.RLock()
 	schema := h.schema
+	dbType := h.dbType
 	h.schemaMu.RUnlock()
 
-	c.JSON(http.StatusOK, gin.H{"schema": schema})
+	if dbType == "" {
+		dbType = "mysql"
+	}
+
+	c.JSON(http.StatusOK, gin.H{"schema": schema, "db_type": dbType})
 }

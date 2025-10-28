@@ -50,18 +50,36 @@ func NewClient(apiKey, apiURL, model string) *Client {
 	}
 }
 
-func (c *Client) GenerateSQL(userQuery string, schema string) (string, error) {
+func (c *Client) GenerateSQL(userQuery string, schema string, dbType string) (string, error) {
+	// 数据库类型映射
+	dbTypeMap := map[string]string{
+		"mysql":      "MySQL",
+		"postgresql": "PostgreSQL",
+		"clickhouse": "ClickHouse",
+		"sqlite":     "SQLite",
+		"oracle":     "Oracle",
+		"sqlserver":  "SQL Server",
+	}
+
+	dbTypeName := dbTypeMap[dbType]
+	if dbTypeName == "" {
+		dbTypeName = "MySQL" // 默认MySQL
+	}
+
 	// 构建系统提示
-	systemPrompt := `你是一个SQL专家。根据用户提供的表结构和需求，生成相应的SQL查询语句。
+	systemPrompt := fmt.Sprintf(`你是一个SQL专家。根据用户提供的表结构和需求，生成相应的SQL查询语句。
+
+数据库类型：%s
 
 要求：
 1. 只输出SQL语句，不要有其他解释
-2. 确保SQL语句语法正确
+2. 确保SQL语句符合%s的语法规范
 3. 根据表结构使用正确的表名和字段名
 4. 如果需求不明确，生成最合理的SQL语句
+5. 注意不同数据库的语法差异（如日期函数、字符串拼接、分页语法等）
 
 表结构：
-` + schema
+%s`, dbTypeName, dbTypeName, schema)
 
 	// 构建请求
 	req := Request{

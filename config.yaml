@@ -1,6 +1,6 @@
 # 千问API配置
 qwen:
-  api_key: "sk-68a3a14451224965b51ba5958b7d1cd1"  # 请替换为你的千问API密钥
+  api_key: "sk-68a3a14451224965b51ba5958b7d1cd1"
   api_url: "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation"
   model: "qwen-turbo"  # 可选: qwen-turbo, qwen-plus, qwen-max
 
@@ -8,4 +8,3 @@ qwen:
 server:
   port: 8080
   host: "0.0.0.0"
-

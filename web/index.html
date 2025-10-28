@@ -18,6 +18,17 @@
             <section class="card schema-section">
                 <h2>📋 表结构管理</h2>
                 <div class="schema-controls">
+                    <div class="db-type-selector">
+                        <label for="dbTypeSelect">数据库类型：</label>
+                        <select id="dbTypeSelect" class="db-type-select">
+                            <option value="mysql">MySQL</option>
+                            <option value="postgresql">PostgreSQL</option>
+                            <option value="clickhouse">ClickHouse</option>
+                            <option value="sqlite">SQLite</option>
+                            <option value="oracle">Oracle</option>
+                            <option value="sqlserver">SQL Server</option>
+                        </select>
+                    </div>
                     <div class="button-group">
                         <button id="uploadBtn" class="btn btn-primary">导入表结构</button>
                         <button id="viewSchemaBtn" class="btn btn-secondary">查看当前结构</button>

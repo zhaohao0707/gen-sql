@@ -8,6 +8,7 @@ const schemaActions = document.getElementById('schemaActions');
 const saveSchemaBtn = document.getElementById('saveSchemaBtn');
 const cancelSchemaBtn = document.getElementById('cancelSchemaBtn');
 const schemaStatus = document.getElementById('schemaStatus');
+const dbTypeSelect = document.getElementById('dbTypeSelect');
 
 const queryInput = document.getElementById('queryInput');
 const generateBtn = document.getElementById('generateBtn');
@@ -26,6 +27,7 @@ const closeModal = document.getElementById('closeModal');
 
 // 状态
 let currentSchema = '';
+let currentDBType = 'mysql'; // 默认MySQL
 
 // 初始化
 document.addEventListener('DOMContentLoaded', () => {
@@ -48,11 +50,26 @@ async function loadSchema() {
         const data = await response.json();
         if (data.schema) {
             currentSchema = data.schema;
-            showMessage('已加载表结构', 'success');
+            currentDBType = data.db_type || 'mysql';
+            dbTypeSelect.value = currentDBType;
+            showMessage(`已加载表结构 (${getDBTypeName(currentDBType)})`, 'success');
         }
     } catch (error) {
         console.error('加载表结构失败:', error);
     }
+}
+
+// 获取数据库类型显示名称
+function getDBTypeName(dbType) {
+    const names = {
+        'mysql': 'MySQL',
+        'postgresql': 'PostgreSQL',
+        'clickhouse': 'ClickHouse',
+        'sqlite': 'SQLite',
+        'oracle': 'Oracle',
+        'sqlserver': 'SQL Server'
+    };
+    return names[dbType] || 'MySQL';
 }
 
 // 导入表结构按钮
@@ -70,7 +87,8 @@ viewSchemaBtn.addEventListener('click', async () => {
         const data = await response.json();
         
         if (data.schema) {
-            modalTitle.textContent = '当前表结构';
+            const dbTypeName = getDBTypeName(data.db_type || 'mysql');
+            modalTitle.textContent = `当前表结构 (${dbTypeName})`;
             modalContent.textContent = data.schema;
             modal.classList.remove('hidden');
         } else {
@@ -85,6 +103,7 @@ viewSchemaBtn.addEventListener('click', async () => {
 // 保存表结构
 saveSchemaBtn.addEventListener('click', async () => {
     const schema = schemaInput.value.trim();
+    const dbType = dbTypeSelect.value;
     
     if (!schema) {
         showMessage('请输入表结构', 'error');
@@ -97,14 +116,15 @@ saveSchemaBtn.addEventListener('click', async () => {
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify({ schema }),
+            body: JSON.stringify({ schema, db_type: dbType }),
         });
 
         const data = await response.json();
 
         if (response.ok) {
             currentSchema = schema;
-            showMessage('表结构保存成功', 'success');
+            currentDBType = dbType;
+            showMessage(`表结构保存成功 (${getDBTypeName(dbType)})`, 'success');
             schemaInput.classList.add('hidden');
             schemaActions.classList.add('hidden');
         } else {
